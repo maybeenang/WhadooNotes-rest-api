@@ -1,6 +1,11 @@
 const nodemailer = require("nodemailer");
 
 module.exports = async (email, subject, message) => {
+  if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
+    console.log("SMTP credentials not configured; skipping verification email.");
+    return;
+  }
+
   try {
     const transporter = nodemailer.createTransport({
       host: process.env.EMAIL_HOST,
