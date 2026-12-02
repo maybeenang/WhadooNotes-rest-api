@@ -19,17 +19,13 @@ router.post("/", async (req, res) => {
     if (user)
       return res.status(409).send({ message: "User already registered." });
 
-    user = new User({
-      name: req.body.name,
-      email: req.body.email,
-      password: req.body.password,
-    });
-
-    const salt = await bcrypt.genSalt(Number(process.env.SALT));
-    const hashPassword = await bcrypt.hash(user.password, salt);
+    const saltRounds = Number(process.env.SALT) || 10;
+    const salt = await bcrypt.genSalt(saltRounds);
+    const hashPassword = await bcrypt.hash(req.body.password, salt);
 
     user = await new User({
-      ...req.body,
+      name: req.body.name,
+      email: req.body.email,
       password: hashPassword,
     }).save();
 
@@ -46,7 +42,6 @@ router.post("/", async (req, res) => {
       message: "An Email sent to your account please verify",
       name: user.name,
       email: user.email,
-      password: user.password,
       userId: user._id,
     });
   } catch (error) {
@@ -80,15 +75,15 @@ router.get("/:id/verify/:token", async (req, res) => {
       }
     );
 
-    await token.remove();
-    const notes = new Notes({
+    await token.deleteOne();
+    await new Notes({
       userId: user._id,
-      notes: [],
+      note: [],
     }).save();
 
-    const todos = new Todos({
+    await new Todos({
       userId: user._id,
-      notes: [],
+      todo: [],
     }).save();
 
     res.status(200).send({ message: "Email verified successfully" });

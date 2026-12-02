@@ -26,7 +26,7 @@ const userSchema = new moongose.Schema({
   verified: { type: Boolean, default: false },
 });
 
-userSchema.methods.generateAuthToken = () => {
+userSchema.methods.generateAuthToken = function () {
   const token = jwt.sign({ _id: this._id }, process.env.JWTPRIVATEKEY, {
     expiresIn: "7d",
   });

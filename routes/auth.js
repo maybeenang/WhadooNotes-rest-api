@@ -39,7 +39,6 @@ router.post("/", async (req, res) => {
         message: "Please verify your email address.",
         name: user.name,
         email: user.email,
-        password: user.password,
         userId: user._id,
       });
     }
@@ -52,7 +51,6 @@ router.post("/", async (req, res) => {
         message: "User logged in successfully.",
         name: user.name,
         email: user.email,
-        password: user.password,
         userId: user._id,
       });
   } catch (error) {
